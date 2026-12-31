@@ -38,6 +38,30 @@ class TimeScaleTest < Minitest::Test
     assert_in_delta TS.mtc_hours(utc), TS.mtc_hours(est), 1e-12
   end
 
+  def test_tai_utc_before_a_step_with_a_positive_offset
+    utc = DateTime.new(2016, 12, 31, 23, 45)
+    east = utc.new_offset(Rational(9, 24))
+    assert_equal 36.0, TS.tai_utc(east)
+    assert_in_delta TS.msd(utc), TS.msd(east), 1e-12
+  end
+
+  def test_tai_utc_at_a_step_with_a_negative_offset
+    utc = DateTime.new(2017, 1, 1)
+    west = utc.new_offset(Rational(-5, 24))
+    assert_equal 37.0, TS.tai_utc(west)
+    assert_in_delta TS.msd(utc), TS.msd(west), 1e-12
+  end
+
+  def test_1900_cutoff_uses_utc
+    before = DateTime.new(1899, 12, 31, 23, 30).new_offset(Rational(1, 24))
+    assert_equal 0.0, TS.tt_minus_ut(before)
+    assert_raises(ArgumentError) { TS.tai_utc(before) }
+
+    utc = DateTime.new(1900, 1, 1)
+    west = utc.new_offset(Rational(-1, 24))
+    assert_in_delta TS.msd(utc), TS.msd(west), 1e-12
+  end
+
   def test_wikipedia_2026_aug_12
     # Wikipedia Timekeeping_on_Mars snapshot: 12 Aug 2026 00:25:08 UTC
     # JDTT = 2461264.51825, MSD = 54251.08514, MTC = 02:02:36
