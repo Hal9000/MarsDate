@@ -65,7 +65,8 @@ class MarsDateTime
     # for 1900-01-01...1972-01-01. Earlier dates raise (no UTC).
     def tai_utc(earth)
       dt = earth.to_datetime
-      date = dt.to_date
+      # Each step takes effect at UTC midnight, regardless of the input offset.
+      date = dt.new_offset(0).to_date
       if date >= TAI_UTC_STEPS.first[0]
         tai_utc_from_table(date)
       elsif date >= Date.new(1900, 1, 1)
@@ -91,7 +92,7 @@ class MarsDateTime
     # historical ΔT model. Year-1 Earth times are captions only.
     def tt_minus_ut(earth)
       dt = earth.to_datetime
-      return 0.0 if dt.to_date < Date.new(1900, 1, 1)
+      return 0.0 if dt < DateTime.new(1900, 1, 1)
       tt_utc(dt)
     end
 
